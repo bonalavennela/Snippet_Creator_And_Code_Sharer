@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monaco Code Editor</title>
+
+  <!-- Monaco Editor CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.29.1/min/vs/loader.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f0f0f0;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .editor-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .editor {
+      width: 45%;
+      height: 400px;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 10px;
+    }
+    iframe {
+      width: 100%;
+      height: 400px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+      display: block;
+      margin: 20px auto;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align:center;">Monaco Code Editor with Live Output</h1>
+
+  <div class="container">
+    <!-- Dropdown to select language -->
+    <select id="languageSelect">
+      <option value="javascript">JavaScript</option>
+      <option value="python">Python</option>
+      <option value="java">Java</option>
+      <option value="c">C</option>
+      <option value="cpp">C++</option>
+    </select>
+
+    <!-- Editor Container -->
+    <div class="editor-container">
+      <div class="editor" id="codeEditor"></div>
+    </div>
+
+    <!-- Run Code Button -->
+    <button id="runButton">Run Code</button>
+
+    <!-- Output Area -->
+    <iframe id="output" title="Output"></iframe>
+  </div>
+
+  <script>
+    // Monaco editor configuration
+    require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.29.1/min/vs' }});
+
+    let editor;  // Define editor globally so that runCode can access it
+
+    require(['vs/editor/editor.main'], function () {
+      // Initialize Monaco Editor for JavaScript (default)
+      editor = monaco.editor.create(document.getElementById('codeEditor'), {
+        value: `console.log("Hello, Monaco Editor!");`,
+        language: 'javascript',
+        theme: 'vs-dark',
+        automaticLayout: true
+      });
+
+      // Change editor mode when language is selected
+      const languageSelect = document.getElementById('languageSelect');
+      languageSelect.addEventListener('change', (event) => {
+        const selectedLanguage = event.target.value;
+        setEditorMode(selectedLanguage);
+      });
+
+      // Function to set the editor's mode
+      function setEditorMode(language) {
+        let mode = 'javascript';
+        if (language === 'python') {
+          mode = 'python';
+        } else if (language === 'java' || language === 'c' || language === 'cpp') {
+          mode = 'text/x-csrc'; // C/C++/Java use the C syntax mode
+        }
+        editor.setOption('mode', mode);
+        editor.setValue(""); // Reset the editor's content
+      }
+
+      // Function to run the code
+      window.runCode = function() {
+        const code = editor.getValue();  // Get code from Monaco Editor
+        const selectedLanguage = languageSelect.value;
+        const iframe = document.getElementById('output');
+        const iframeDocument = iframe.contentWindow.document;
+
+        // Clear previous output
+        iframeDocument.open();
+        iframeDocument.write('<html><body></body></html>');
+        iframeDocument.close();
+
+        // Inject and execute the code inside the iframe for JavaScript or Python
+        if (selectedLanguage === 'javascript' || selectedLanguage === 'python') {
+          iframeDocument.open();
+          iframeDocument.write(`
+            <html>
+              <body>
+                <script>
+                  try {
+                    ${code}
+                  } catch (e) {
+                    console.error(e);
+                  }
+                <\/script>
+              </body>
+            </html>
+          `);
+          iframeDocument.close();
+        } else {
+          // For other languages like Python, Java, C, C++, we use an external API (Piston API)
+          runServerSideCode(selectedLanguage, code);
+        }
+      };
+
+      // Function to execute code server-side (via Piston API)
+      function runServerSideCode(language, code) {
+        const outputArea = document.getElementById('output');
+        fetch('https://emkc.org/api/v2/piston/execute', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            language: language === 'javascript' ? 'js' : language,
+            version: "*",
+            files: [{ content: code }]
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          const iframeDocument = outputArea.contentWindow.document;
+          iframeDocument.open();
+          iframeDocument.write(`
+            <html>
+              <body>
+                <pre>${data.run.output || 'No output'}</pre>
+              </body>
+            </html>
+          `);
+          iframeDocument.close();
+        })
+        .catch(error => {
+          const iframeDocument = outputArea.contentWindow.document;
+          iframeDocument.open();
+          iframeDocument.write(`
+            <html>
+              <body>
+                <pre>Error: ${error.message}</pre>
+              </body>
+            </html>
+          `);
+          iframeDocument.close();
+        });
+      }
+
+      // Add click event for the "Run Code" button
+      document.getElementById("runButton").onclick = runCode;
+    });
+  </script>
+
+</body>
+</html>

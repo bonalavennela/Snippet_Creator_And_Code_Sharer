@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User profile</title>
+    <!-- Bootstrap CSS for Navbar, Carousel, and Footer styling -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="/css/profile.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <a class="navbar-brand" href="/html/homePage.html">
+                <img src="/images/logo3.png" alt="Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="/html/homePage.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/createSnippet.html">Create Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/mySnippet.html">My Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/profile.html">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0);" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+
+        <!-- profile -->
+        <div class="main-content">
+            <div class="profile-container">
+                <div class="profile-card">
+                    <h2>User Profile</h2>
+                    <div class="profile-info">
+                        <!-- Profile Details -->
+                        <div class="profile-details">
+                            <p><strong>ID:</strong> <span id="user-id"></span></p>
+                            <p><strong>Username:</strong> <span id="user-username"></span></p>
+                            <p><strong>Password:</strong> <span id="user-password"></span></p>
+                            <p><strong>Email:</strong> <span id="user-email"></span></p>
+                        </div>
+
+                        <!-- Profile Picture -->
+                        <div class="profile-image-wrapper">
+                            <img id="profile-pic" class="profile-image" src="" alt="Profile Picture">
+                            <div class="camera-icon" onclick="document.getElementById('file-input').click();">
+                                <i class="fas fa-camera"></i> <!-- Camera Icon -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Fields for Editing -->
+                    <div id="edit-section" style="display: none;">
+                        <input id="edit-username" class="profile-input" type="text">
+                        <input id="edit-password" class="profile-input" type="password">
+                        <input id="edit-email" class="profile-input" type="email">
+                        <input type="file" id="file-input" style="display: none;">
+                    </div>
+
+                    <!-- Buttons -->
+                    <button class="btn edit-btn" id="edit-btn">Edit Profile</button>
+                    <button class="btn save-btn" id="save-btn" style="display: none;">Save Profile</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Snippet Creator & Sharer. All Rights Reserved.</p>
+            <p><a href="#" class="text-white">Privacy Policy</a> | <a href="#" class="text-white">Terms & Conditions</a></p>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS and dependencies (jQuery, Popper.js) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            window.onload = async function () {
+                // Fetch user data from sessionStorage
+                const userId = sessionStorage.getItem('userId');
+                const username = sessionStorage.getItem('username');
+                const password = sessionStorage.getItem('password');
+                const email = sessionStorage.getItem('email');
+                const profilePic = sessionStorage.getItem('image'); // Add the profile picture from sessionStorage
+
+                if (userId && username && password && email) {
+                    document.getElementById("user-id").innerText = userId;
+                    document.getElementById("user-username").innerText = username;
+                    document.getElementById("user-password").innerText = password;
+                    document.getElementById("user-email").innerText = email;
+
+                    // Set profile picture if available
+                    if (profilePic) {
+                        document.getElementById("profile-pic").src = `http://localhost:8080/images/${profilePic}`; // Set the profile image dynamically
+                    }
+                } else {
+                    window.location.href = 'login.html'; // Redirect to login page if user not found
+                }
+            };
+
+        // Handle Edit Profile
+        document.getElementById("edit-btn").addEventListener("click", function () {
+            // Make the fields editable
+            const usernameField = document.getElementById("user-username");
+            const passwordField = document.getElementById("user-password");
+            const emailField = document.getElementById("user-email");
+
+            // Convert text to input fields
+            document.getElementById("edit-username").value = usernameField.innerText;
+            document.getElementById("edit-password").value = passwordField.innerText;
+            document.getElementById("edit-email").value = emailField.innerText;
+
+            // Show the save button and input fields
+            document.getElementById("save-btn").style.display = "block";
+            document.getElementById("edit-btn").style.display = "none";
+            document.getElementById("edit-section").style.display = "block";
+        });
+
+        // Handle Save Profile
+        document.getElementById("save-btn").addEventListener("click", async function () {
+            const updatedUser = {
+                id: sessionStorage.getItem('userId'),
+                username: document.getElementById("edit-username").value,
+                password: document.getElementById("edit-password").value,
+                email: document.getElementById("edit-email").value
+            };
+
+            try {
+                const response = await axios.put("http://localhost:8080/api/user/edit-profile", updatedUser);
+                if (response.data.message === "Profile updated successfully.") {
+                    alert("Profile updated successfully!");
+                    // Update session storage
+                    sessionStorage.setItem('username', updatedUser.username);
+                    sessionStorage.setItem('password', updatedUser.password);
+                    sessionStorage.setItem('email', updatedUser.email);
+                    // Update the fields
+                    document.getElementById("user-username").innerText = updatedUser.username;
+                    document.getElementById("user-password").innerText = updatedUser.password;
+                    document.getElementById("user-email").innerText = updatedUser.email;
+
+                    // Hide save button and show edit button again
+                    document.getElementById("save-btn").style.display = "none";
+                    document.getElementById("edit-btn").style.display = "block";
+                    document.getElementById("edit-section").style.display = "none";
+                }
+            } catch (error) {
+                console.error("Error updating profile:", error);
+                alert("Error updating profile.");
+            }
+        });
+
+        // Handle profile picture upload
+        document.getElementById('file-input').addEventListener('change', function () {
+            const userId = sessionStorage.getItem('userId');
+            const file = this.files[0];
+
+            const formData = new FormData();
+            formData.append('userId', userId);
+            formData.append('image', file);
+
+            axios.put("http://localhost:8080/api/user/edit-image", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data"
+                }
+            })
+            .then(response => {
+                if (response.data && response.data['updated image'] && response.data['updated image'].image) {
+                    alert("Profile picture updated successfully!");
+                    const updatedImage = response.data['updated image'].image;
+                    sessionStorage.setItem('image', updatedImage); // Store the new image in sessionStorage
+                    document.getElementById("profile-pic").src = `http://localhost:8080/images/${updatedImage}`;
+                    // window.location.href = '/html/login.html';
+                }
+            })
+            .catch(error => {
+                console.error("Error updating profile picture:", error.response || error.message || error);
+                alert("Error updating profile picture.");
+            });
+        });
+    });
+        // Logout function to clear sessionStorage
+        async function logout() {
+            sessionStorage.removeItem('userId');
+            sessionStorage.removeItem('username');
+            sessionStorage.removeItem('password');
+            sessionStorage.removeItem('email');
+            sessionStorage.removeItem('image');
+            window.location.href = '/html/login.html';
+            alert('Logged out successfully');
+        }
+    </script>
+</body>
+
+</html>

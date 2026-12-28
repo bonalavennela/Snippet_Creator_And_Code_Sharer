@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Snippet</title>
+    <!-- Bootstrap CSS for Navbar, Carousel, and Footer styling -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/explore.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <a class="navbar-brand" href="/html/homePage.html">
+                <img src="/images/logo3.png" alt="Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="/html/homePage.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/createSnippet.html">Create Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/mySnippet.html">My Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/profile.html">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0);" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="container mt-5">
+                <h2 style="color: whitesmoke;">Explore Snippet</h2>
+                <div id="snippet-details" class="card">
+                    <!-- Snippet details will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Snippet Creator & Sharer. All Rights Reserved.</p>
+            <p><a href="#" class="text-white">Privacy Policy</a> | <a href="#" class="text-white">Terms & Conditions</a></p>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS and dependencies (jQuery, Popper.js) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        window.onload = function () {
+            // Retrieve the selected snippet from sessionStorage
+            const selectedSnippet = JSON.parse(sessionStorage.getItem('selectedSnippet'));
+
+            if (selectedSnippet) {
+                // Display the snippet details on the Explore page
+                const snippetDetails = document.getElementById('snippet-details');
+                snippetDetails.innerHTML = `
+                    <div class="card-body">
+                        <h5 class="card-title">${selectedSnippet.title}</h5>
+                        <div class="code-box">
+                            <button class="copy-btn" onclick="copyCode()">Copy Code</button>
+                            <pre><code>${selectedSnippet.code}<p id="bg-text">// Code by ${selectedSnippet.createdBy}</p></code></pre>
+                        </div>
+                        <div class="snippet-meta">    
+                            <p><strong>Output:</strong> ${selectedSnippet.output}</p>
+                            <p><strong>Technology:</strong> ${selectedSnippet.technology}</p>
+                            <p><strong>Created by:</strong> ${selectedSnippet.createdBy}</p>
+                            <p><strong>Created on:</strong> ${selectedSnippet.createdOn}</p>
+                        </div>    
+                    </div>
+                `;
+            } else {
+                // Handle case where no snippet is selected
+                alert('No snippet found!');
+            }
+        }
+
+        function copyCode() {
+            const code = document.querySelector('.code-box pre code');
+            const range = document.createRange();
+            range.selectNode(code);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            alert('Code copied to clipboard!');
+        }
+
+        async function logout() {
+            sessionStorage.removeItem('userId');
+            sessionStorage.removeItem('username');
+            sessionStorage.removeItem('password');
+            sessionStorage.removeItem('email');
+            window.location.href = '/html/login.html';
+            alert('Logged out successfully');
+        }
+    </script>
+</body>
+
+</html>

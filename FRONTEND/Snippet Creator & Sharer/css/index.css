@@ -1,0 +1,69 @@
+ /* Ensure the body and html take up the full height */
+ html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Flexbox layout for the entire page */
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Main content should take up remaining space */
+.main-content {
+    flex: 1;
+}
+
+.navbar {
+    background-color: #312f2f;
+}
+
+footer {
+    background-color: #181717;
+    color: white;
+    padding: 10px 0;
+    text-align: center;
+    margin-top: auto; /* Push footer to bottom */
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+/* Ensure carousel images have the same size */
+.carousel-inner img {
+    width: 100%;
+    height: 500px;  /* Set a fixed height for all images */
+    object-fit: cover; /* Ensures that images cover the area without stretching */
+}
+
+.hero-text {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: center;
+}
+
+.btn-create-snippet {
+    margin-top: 20px;
+    font-size: 1.2rem;
+}
+a {
+    font-weight: 500;
+}
+
+.navbar-brand img {
+    width: 100px; 
+    margin-right: 10px;
+    margin-left: 10px; 
+}
+
+span {
+    color: #05ad7b;
+}

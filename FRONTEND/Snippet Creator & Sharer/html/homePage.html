@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snippet Creator and Sharer</title>
+    <!-- Bootstrap CSS for Navbar, Carousel, and Footer styling -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/homepage.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <a class="navbar-brand" href="/html/homePage.html">
+                <img src="/images/logo3.png" alt="Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="/html/homePage.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/createSnippet.html">Create Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/mySnippet.html">My Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/profile.html">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0);" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Carousel -->
+            <div id="newsCarousel" class="carousel slide" data-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img src="/images/photo-1484417894907-623942c8ee29.avif" class="d-block w-100" alt="Snippet 1">
+                        <div class="hero-text" id="heroText">
+                            <h1 style="text-align: left; font-size: larger; margin-right: 700px;">Welcome <span id="username-placeholder">User</span></h1>
+                            <h1 style="text-align: left; "><span>Create</span> and Share Code </h1>
+                            <h1 style="text-align: left;"><span>Snippets</span></h1> 
+                            <!-- <p>Store and view your favorite code snippets</p> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container mt-5">
+                <div class="search-container">
+                    <input type="text" id="search-bar" class="search-bar" placeholder="Search by Title..." onkeyup="filterSnippets()">
+                    <button class="search-btn">Search</button>
+                </div>
+            </div>
+            
+            <div id="no-results" class="no-results" style="display: none; text-align: center
+            ;">
+                <p>No snippets found</p>
+            </div>
+
+            <!-- Code Snippets Section -->
+            <div class="container mt-5 mb-5">
+                <h2 style="color: whitesmoke;">Explore Snippets</h2>
+                <div class="row" id="snippets-list">
+                    <!-- Snippets will be populated here dynamically -->
+                </div>
+            </div>
+        </div>
+
+            
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Snippet Creator & Sharer. All Rights Reserved.</p>
+            <p><a href="#" class="text-white">Privacy Policy</a> | <a href="#" class="text-white">Terms & Conditions</a></p>
+        </footer>
+    </div>
+
+
+    <!-- Bootstrap JS and dependencies (jQuery, Popper.js) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+         window.onload = async function() {
+            const username = sessionStorage.getItem('username');
+            if(username){
+                document.getElementById("username-placeholder").innerText = username;
+            } else {
+                window.location.href = 'login.html';
+            }
+
+            await fetchSnippets();
+        };
+
+
+
+        // Fetch snippets from the database
+        async function fetchSnippets() {
+            try {
+                const response = await axios.get('http://localhost:8080/api/user/get-snippets');
+                const snippets = response.data.Snippets;
+
+                const snippetsList = document.getElementById('snippets-list');
+                snippetsList.innerHTML = '';  // Clear existing snippets
+
+                if (snippets.length === 0) {
+                    document.getElementById('no-results').style.display = 'block';  // Show no results message
+                } else {
+                    document.getElementById('no-results').style.display = 'none';  // Hide no results message
+                }
+                
+                snippets.forEach(snippet => {
+                    const snippetCard = document.createElement('div');
+                    snippetCard.classList.add('col-12');
+
+                    snippetCard.innerHTML = `
+                        <div class="card explore-card">
+                            <div class="card-body">
+                                <h5 class="card-title">${snippet.title}</h5>
+                                <pre><code>${snippet.code}
+                                        <p id="bg-text">// Code By ${snippet.createdBy}</p>
+                                    </code></pre>
+                                <p><strong>Output:</strong> ${snippet.output}</p>
+                                <p><strong>Technology:</strong> ${snippet.technology}</p>
+                                <p><strong>Created by:</strong> ${snippet.createdBy}</p>
+                                <p><strong>Created on:</strong> ${snippet.createdOn}</p>
+                            </div>
+                            <button class="btn explore-btn" data-id="${snippet.id}" onclick="exploreSnippet(this)">Explore</button>
+                        </div>
+                    `;
+                    snippetsList.appendChild(snippetCard);
+                });
+            } catch (error) {
+                console.error("Error fetching snippets:", error);
+            }
+        }
+
+        async function exploreSnippet(button) {
+        const snippetId = button.getAttribute('data-id'); // Get the snippet ID
+
+        try {
+            // Fetch snippet details using the API
+            const response = await axios.get(`http://localhost:8080/api/user/view-snippet/${snippetId}`);
+            const snippet = response.data.msg;  // Assuming `msg` contains the snippet data
+
+            // Store the fetched snippet details in sessionStorage
+            sessionStorage.setItem('selectedSnippet', JSON.stringify(snippet));
+
+            // Redirect to the Explore page
+            window.location.href = '/html/explore.html';
+        } catch (error) {
+            console.error("Error fetching snippet details:", error);
+            alert("Error fetching snippet details. Please try again.");
+        }
+    }
+
+
+        function filterSnippets() {
+            const searchQuery = document.getElementById('search-bar').value.toLowerCase();
+            const cards = document.querySelectorAll('#snippets-list .card');
+            let resultsFound = false;
+
+            cards.forEach(card => {
+                const title = card.querySelector('.card-title').textContent.toLowerCase();
+                if (title.includes(searchQuery)) {
+                    card.style.display = '';
+                    resultsFound = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (!resultsFound) {
+                document.getElementById('no-results').style.display = 'block';
+            } else {
+                document.getElementById('no-results').style.display = 'none';
+            }
+        }
+
+        async function logout() {
+            sessionStorage.removeItem('userId');
+            sessionStorage.removeItem('username');
+            sessionStorage.removeItem('password');
+            sessionStorage.removeItem('email');
+            window.location.href = '/html/login.html';
+            alert('Logged out successfully');
+        }
+        
+
+        window.onscroll = function() {
+            const heroText = document.getElementById("heroText");
+            if (window.scrollY > 100) {
+                heroText.classList.add("hidden");
+            } else {
+                heroText.classList.remove("hidden");
+            }
+        };
+        
+    </script>
+</body>
+
+</html>

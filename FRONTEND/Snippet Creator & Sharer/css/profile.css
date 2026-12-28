@@ -1,0 +1,315 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #121212; /* Dark background for the entire page */
+    /* background-image: url('/images/bg4.avif'); */
+}
+
+/* Flexbox layout for the entire page */
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Main content should take up remaining space */
+.main-content {
+    flex: 1;
+}
+
+.navbar {
+    background-color: #212121;
+}
+
+footer {
+    background-color: #181717;
+    color: white;
+    padding: 10px 0;
+    text-align: center;
+    margin-top: auto; /* Push footer to bottom */
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #00C9A7; /* Light green color for brand */
+}
+
+.navbar-brand img {
+    width: 100px;
+    margin-right: 10px;
+    margin-left: 10px;
+}
+
+/* Ensure carousel images have the same size */
+.carousel-inner img {
+    width: 100%;
+    height: 500px;
+    object-fit: cover;
+}
+
+/* Hero Text Styling */
+.hero-text {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+    font-size: 2.5rem;
+}
+
+.hero-text.hidden {
+    opacity: 0;
+}
+
+.btn-create-snippet {
+    margin-top: 20px;
+    font-size: 1.2rem;
+}
+
+a {
+    font-weight: 500;
+    color: #00C9A7;
+}
+
+span {
+    color: #57ee87;
+    font-size: larger;
+    text-align: left;
+}
+
+.profile-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 40px;
+}
+
+.profile-card {
+    background-color: #2a2a2a;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    width: 80%;
+    max-width: 800px;
+    padding: 30px;
+    color: white;
+}
+
+.profile-card h2 {
+    font-size: 2rem;
+    color: #00C9A7; /* Premium green color */
+}
+
+.profile-card p {
+    font-size: 1.1rem;
+    color: #dcdcdc;
+}
+
+.profile-card .card-title {
+    font-size: 1.5rem;
+    color: white;
+}
+
+/* Stylish Input Fields */
+.profile-input {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    background-color: #353535;
+    color: white;
+    border: 1px solid #444444;
+    font-size: 1rem;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.profile-input:focus {
+    outline: none;
+    background-color: #444444;
+    border-color: #00C9A7;
+}
+
+/* Stylish Buttons */
+.edit-btn, .save-btn {
+    background-color: #00C9A7;
+    color: white;
+    font-weight: bold;
+    border-radius: 5px;
+    padding: 10px 20px;
+    transition: background-color 0.3s ease;
+    margin-top: 10px;
+}
+
+.edit-btn:hover, .save-btn:hover {
+    background-color: #018f72;
+}
+
+/* Profile Picture Styling */
+.profile-image {
+    border-radius: 50%;
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+/* Card Styling */
+.card {
+    margin-top: 10px;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 8px; /* Rounded corners for a sleek look */
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    background-color: #2a2a2a; /* Dark background for card */
+}
+
+.card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Hover effect for card body */
+.card-body {
+    padding: 20px;
+    transition: background-color 0.3s ease;
+    background-color: #353535; /* Darker background for card body */
+    color: white;
+}
+
+.card:hover .card-body {
+    background-color: #444444; /* Lighten the card on hover */
+}
+
+/* Positioning the "Explore" button at the top-right corner */
+.explore-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.9rem;
+    padding: 8px 15px;
+    background-color: #00C9A7; /* Premium green color */
+    border: none;
+    color: white;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.explore-btn:hover {
+    background-color: #018f72; /* Slightly darker green on hover */
+    transform: scale(1.1);
+}
+
+/* Animation styling */
+.card-body pre {
+    background-color: #282828; /* Dark code background */
+    padding: 15px;
+    border-radius: 5px;
+    color: #dcdcdc; /* Light code text color */
+    font-family: 'Courier New', monospace;
+}
+
+/* Responsive Design: Adjust button size and position for small screens */
+@media (max-width: 768px) {
+    .explore-btn {
+        font-size: 0.8rem;
+        top: 5px;
+        right: 5px;
+    }
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.search-bar {
+    width: 300px;
+    padding: 8px;
+    margin-right: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+}
+
+.search-btn {
+    padding: 8px 12px;
+    background-color: #00C9A7;
+    border: none;
+    color: white;
+    border-radius: 5px;
+}
+
+.search-btn:hover {
+    background-color: #018f72;
+}
+
+.no-results {
+    color: white;
+    font-size: 1.2rem;
+    margin-top: 20px;
+}
+#bg-text{
+    color:rgba(211, 211, 211, 0.185);
+    font-size:30px;
+    /* transform:rotate(28deg); */
+    /* -webkit-transform:rotate(300deg); */
+    text-align: right;
+    margin-bottom: auto;
+}
+.profile-details {
+    flex: 1;
+}
+.profile-image-wrapper {
+    margin-left: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.profile-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.camera-icon {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 10px;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: none;
+}
+.profile-image-wrapper:hover .camera-icon {
+    display: block;
+}
+
+/* File input for image upload, hidden */
+#file-input {
+    display: none;
+}
+.camera-icon {
+    position: relative;
+    bottom: -90px;
+    right: 90px;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 10px;
+    border-radius: 100%;
+    color: white;
+    cursor: pointer;
+    display: none;
+}
+
+.profile-image-wrapper:hover .camera-icon {
+    display: block;
+}
+
+/* File input for image upload, hidden */
+#file-input {
+    display: none;
+}

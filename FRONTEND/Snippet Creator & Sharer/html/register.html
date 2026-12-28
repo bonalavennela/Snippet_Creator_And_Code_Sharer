@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snippet Creator and Sharer - Register</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+  <style media="screen">
+    * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background-color: #080710;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .background {
+        width: 430px;
+        height: 520px;
+        position: absolute;
+        transform: translate(-50%, -50%);
+        left: 50%;
+        top: 50%;
+    }
+
+    .background .shape {
+        height: 200px;
+        width: 200px;
+        position: absolute;
+        border-radius: 50%;
+    }
+
+    .shape:first-child {
+        background: linear-gradient(#1845ad, #23a2f6);
+        left: -80px;
+        top: -80px;
+    }
+
+    .shape:last-child {
+        background: linear-gradient(to right, #ff512f, #f09819);
+        right: -30px;
+        bottom: -80px;
+    }
+
+    form {
+        height: 600px;
+        width: 400px;
+        background-color: rgba(255, 255, 255, 0.13);
+        position: absolute;
+        transform: translate(-50%, -50%);
+        top: 50%;
+        left: 50%;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(8, 7, 16, 0.6);
+        padding: 50px 35px;
+    }
+
+    form * {
+        font-family: 'Poppins', sans-serif;
+        color: #ffffff;
+        letter-spacing: 0.5px;
+        outline: none;
+        border: none;
+    }
+
+    form h3 {
+        font-size: 32px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    label {
+        display: block;
+        margin-top: 30px;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    input {
+        display: block;
+        height: 50px;
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.07);
+        border-radius: 3px;
+        padding: 0 10px;
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 300;
+    }
+
+    ::placeholder {
+        color: #e5e5e5;
+    }
+
+    button {
+        margin-top: 30px;
+        width: 100%;
+        background-color: #ffffff;
+        color: #080710;
+        padding: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    /* Navbar Styling */
+    .navbar {
+        background-color: #0e0d0d;
+    }
+
+    .navbar-brand {
+        font-size: 1.5rem;
+        color: #0f0;
+    }
+
+    .navbar-nav .nav-link {
+        color: #fff;
+    }
+
+    .navbar-nav .nav-link:hover {
+        color: #0f0;
+    }
+    .navbar-brand img {
+        width: 100px; 
+        margin-right: 10px;
+        margin-left: 10px; /* Space between the logo and text */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <a class="navbar-brand" href="/html/index.html">
+        <img src="/images/logo3.png" alt="Logo">
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item active">
+          <a class="nav-link" href="/html/index.html">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/html/login.html">Signin</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Background and Register Form -->
+  <div class="background">
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+
+  <form onsubmit="registerUser(event)">
+    <h3>Register Here</h3>
+
+    <label for="username">Username</label>
+    <input type="text" placeholder="Enter Name" id="username">
+
+    <label for="email">Email</label>
+    <input type="email" placeholder="Enter Email" id="email">
+
+    <label for="password">Password</label>
+    <input type="password" placeholder="Enter Password" id="password">
+
+    <label for="image">Profile</label>
+    <input type="file" name="upload profile picture" id="image">
+
+    <button type="submit">Sign Up</button>
+    <p>Have an account? <a href="/html/login.html" style="color: #0f0;">Sign In</a></p>
+  </form>
+
+  <!-- Bootstrap JS and dependencies -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <script>
+    async function registerUser(event){
+        event.preventDefault();
+
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        const email = document.getElementById("email").value;
+        const image = document.getElementById("image").files[0];
+
+        const formData = new FormData();
+        formData.append("username",username);
+        formData.append("password",password);
+        formData.append("email",email);
+        formData.append("image",image);
+
+
+        try{
+          const response = await fetch(`http://localhost:8080/api/user/register`,{
+              method: 'POST',
+              body: formData,
+          });
+
+          const data = await response.json();
+          if(response.ok) {
+              alert("Registration successful");
+              window.location.href = 'login.html';
+          }
+          else{
+            alert(data.msg || "Registration failed");
+          }
+        }
+        catch(error){
+          console.error('Error during registration: ',error);
+          alert('An error occured during registration');
+        }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Snippet</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: #121212; /* Dark background for the entire page */
+            color: #f1f1f1; 
+        }
+
+        .wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .editor-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .editor {
+            width: 48%;
+        }
+
+        .output-container {
+            width: 48%;
+            margin-left: 20px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            background-color:  #2c2c2c;
+            font-weight: 500;
+        }
+
+        footer {
+            background-color: #181717;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        .navbar-brand img {
+            width: 100px;
+            font-weight: 500;
+        }
+
+        .editor-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .editor {
+            width: 48%;
+            background-color: #1e1e1e; /* Dark background for the editor */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+        
+        .editor-container select {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .editor-container button {
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .output-container pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .saved-snippets {
+            margin-top: 20px;
+        }
+
+        .saved-snippet {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <a class="navbar-brand" href="/html/homePage.html">
+                <img src="/images/logo3.png" alt="Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/homePage.html">Home</a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link" href="/html/createSnippet.html">Create Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/mySnippet.html">My Snippet</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/html/profile.html">Profile</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container editor-container">
+            <div class="editor">
+                <h3>Create and Run Your Code Snippet</h3>
+                <!-- Title Input Field -->
+                <div class="form-group">
+                    <label for="snippet-title">Title:</label>
+                    <input type="text" class="form-control" id="snippet-title" placeholder="Enter snippet title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="language-select">Select Language:</label>
+                    <select id="language-select" class="form-control">
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="c">C</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editor">Write Your Code:</label>
+                    <div id="editor" style="height: 300px; border: 1px solid #ddd; border-radius: 5px;"></div>
+                </div>
+                <button id="run-code" class="btn btn-success">Run Code</button>
+                <button id="save-snippet" class="btn btn-primary mt-2">Save Snippet</button>
+            </div>
+
+            <div class="output-container">
+                <h5 style="color: #121212;">Output:</h5>
+                <pre id="output"></pre>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Snippet Creator & Sharer. All Rights Reserved.</p>
+            <p><a href="#" class="text-white">Privacy Policy</a> | <a href="#" class="text-white">Terms & Conditions</a></p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/ace.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.27.2/axios.min.js"></script>
+    
+    <script>
+        // Initialize Ace Editor
+        const editor = ace.edit("editor");
+        editor.setTheme("ace/theme/monokai");
+        editor.session.setMode("ace/mode/javascript");
+
+        // Retrieve username from session storage
+        const username = sessionStorage.getItem('username');
+
+        // Language Selector
+        const languageSelect = document.getElementById("language-select");
+        languageSelect.addEventListener("change", (e) => {
+            const language = e.target.value;
+            editor.session.setMode(`ace/mode/${language}`);
+        });
+
+        // Run Code Button
+        const runCodeBtn = document.getElementById("run-code");
+        const outputDiv = document.getElementById("output");
+
+        runCodeBtn.addEventListener("click", async () => {
+            const language = languageSelect.value;
+            const code = editor.getValue();
+            let output = "";
+            if (language === "html") {
+                outputDiv.innerHTML = code;
+                output = code;
+            } else {
+                try {
+                    const response = await axios.post("https://emkc.org/api/v2/piston/execute", {
+                        language: language === "javascript" ? "js" : language,
+                        version: "*",
+                        files: [{ content: code }]
+                    });
+                    output = response.data.run.output || "No output";
+                    outputDiv.textContent = output;
+                } catch (error) {
+                    outputDiv.textContent = `Error: ${error.message}`;
+                    output = `Error: ${error.message}`;
+                }
+            }
+
+            // When "Save Snippet" is clicked, save the snippet
+            document.getElementById("save-snippet").addEventListener("click", () => {
+                const title = document.getElementById("snippet-title").value;
+                saveSnippet(title, code, output, languageSelect.value);
+            });
+        });
+
+        // Save the code, output, user, and other details to the backend API
+        function saveSnippet(title, code, output, technology) {
+            const snippetData = {
+                title: title,
+                code: code,
+                output: output,
+                technology: technology.toUpperCase(), // Convert technology to uppercase
+                createdBy: username // Using username from sessionStorage
+            };
+
+            axios.post("http://localhost:8080/api/user/create-snippet", snippetData)
+                .then((response) => {
+                    console.log(response.data);
+                    alert("Snippet saved successfully!"); // Show alert after saving
+                })
+                .catch((error) => {
+                    console.error("Error saving snippet:", error);
+                    alert("Failed to save snippet. Please try again.");
+                });
+        }
+    </script>
+</body>
+
+</html>
